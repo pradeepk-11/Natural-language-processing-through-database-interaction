@@ -1,0 +1,37 @@
+"""Docker Compose configuration for local development."""
+
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: nlp-db-api
+    ports:
+      - "8000:8000"
+    environment:
+      MONGODB_URL: mongodb://mongo:27017
+      MONGODB_DATABASE: nlp_db
+      API_LOG_LEVEL: debug
+      DEBUG: "true"
+    depends_on:
+      - mongo
+    volumes:
+      - ./src:/app/src
+      - ./tests:/app/tests
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+
+  mongo:
+    image: mongo:5.0
+    container_name: nlp-db-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: nlp_db
+    volumes:
+      - mongo_data:/data/db
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+
+volumes:
+  mongo_data:
